@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAM Platform | Enterprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <nav class="navbar">
+        <div class="logo">IAM Enterprise</div>
+        <div class="nav-links">
+            <button id="nav-login-btn" class="btn btn-text" onclick="showView('login-view')">Login</button>
+            <button id="nav-register-btn" class="btn btn-primary" onclick="showView('register-view')">Get
+                Started</button>
+            <button id="nav-dashboard-btn" class="btn btn-text hidden"
+                onclick="showView('dashboard-view')">Dashboard</button>
+            <button id="nav-admin-btn" class="btn btn-text hidden"
+                onclick="showView('admin-view'); loadAuditLogs();">Admin</button>
+            <button id="nav-logout-btn" class="btn btn-text hidden" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main id="app">
+        <!-- Hero Section -->
+        <section id="hero-view" class="view active">
+            <div class="hero-content">
+                <h1>Secure Identity <br> <span class="gradient-text">Microservices</span></h1>
+                <p>Enterprise-grade authentication with MFA, RBAC, and Audit Logging. Deployed on AWS.</p>
+                <div class="cta-group">
+                    <button onclick="showView('register-view')" class="btn btn-lg btn-primary">Create Account</button>
+                    <button onclick="showView('login-view')" class="btn btn-lg btn-outline">Login</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login View -->
+        <section id="login-view" class="view">
+            <div class="auth-container">
+                <div class="glass-card auth-card">
+                    <h2>Welcome Back</h2>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <label>Username</label>
+                            <input type="text" id="login-username" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <div class="input-group hidden" id="mfa-input-group">
+                            <label>MFA Code (if enabled)</label>
+                            <input type="text" id="login-mfa" placeholder="123456">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                        <p style="text-align: center; margin-top: 1rem;">
+                            <a href="#" onclick="showView('forgot-password-view')"
+                                style="color: rgba(255,255,255,0.7);">Forgot Password?</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register View -->
+        <section id="register-view" class="view">
+            <div class="auth-container">
+                <div class="glass-card auth-card">
+                    <h2>Create Account</h2>
+                    <form id="register-form">
+                        <div class="input-group">
+                            <label>Username</label>
+                            <input type="text" id="reg-username" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Role</label>
+                            <select id="reg-role"
+                                style="width:100%; padding:0.8rem; background:rgba(15,23,42,0.6); color:white; border:1px solid rgba(255,255,255,0.1); border-radius:8px;">
+                                <option value="user">User</option>
+                                <option value="developer">Developer</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                        <p style="text-align: center; margin-top: 1rem;">
+                            <a href="#" onclick="showView('login-view')" style="color: rgba(255,255,255,0.5);">Already
+                                have an account? Login</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forgot Password View -->
+        <section id="forgot-password-view" class="view">
+            <div class="auth-container">
+                <div class="glass-card auth-card">
+                    <h2>Reset Password</h2>
+                    <form id="forgot-form">
+                        <div class="input-group">
+                            <label>Username / Email</label>
+                            <input type="text" id="forgot-username" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                        <p style="text-align: center; margin-top: 1rem;">
+                            <a href="#" onclick="showView('reset-confirm-view')" style="color: rgba(255,255,255,0.7);">I
+                                have a token</a>
+                        </p>
+                        <p style="text-align: center; margin-top: 1rem;">
+                            <a href="#" onclick="showView('login-view')" style="color: rgba(255,255,255,0.5);">Back to
+                                Login</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reset Confirm View -->
+        <section id="reset-confirm-view" class="view">
+            <div class="auth-container">
+                <div class="glass-card auth-card">
+                    <h2>Set New Password</h2>
+                    <form id="reset-form">
+                        <div class="input-group">
+                            <label>Username</label>
+                            <input type="text" id="reset-username" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Reset Token</label>
+                            <input type="text" id="reset-token" required placeholder="Paste token from email">
+                        </div>
+                        <div class="input-group">
+                            <label>New Password</label>
+                            <input type="password" id="reset-new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view">
+            <div class="dashboard-container" style="flex-direction: column; align-items: center; gap: 2rem;">
+                <!-- Profile Card -->
+                <div class="glass-card profile-card">
+                    <div class="profile-header">
+                        <div class="avatar-placeholder" id="user-avatar">U</div>
+                        <div class="profile-info">
+                            <h2 id="profile-username">Loading...</h2>
+                            <span class="badge" id="profile-role">User</span>
+                        </div>
+                    </div>
+                    <div class="profile-details">
+                        <button onclick="setupMFA()" class="btn btn-outline btn-block">Setup MFA</button>
+                        <div id="mfa-setup-area" class="hidden" style="margin-top: 1rem; text-align: center;">
+                            <img id="mfa-qr" src="" alt="QR Code"
+                                style="background: white; padding: 10px; border-radius: 8px;">
+                            <p style="margin: 10px 0;">Scan this with Google Authenticator</p>
+                            <input type="text" id="mfa-verify-code" placeholder="Enter Code" style="padding: 5px;">
+                            <button onclick="verifyMFA()" class="btn btn-primary">Verify</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Keys Section -->
+                <div class="glass-card profile-card">
+                    <h3>API Keys</h3>
+                    <button onclick="generateApiKey()" class="btn btn-sm btn-primary" style="margin: 1rem 0;">Generate
+                        New Key</button>
+                    <div id="api-keys-list" style="margin-top: 1rem;">
+                        <!-- Keys injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard View -->
+        <section id="admin-view" class="view">
+            <div class="dashboard-container" style="flex-direction: column; width: 80%;">
+                <h1>Admin Console</h1>
+
+                <div class="glass-card" style="margin-top: 2rem;">
+                    <h3>Audit Logs</h3>
+                    <button onclick="loadAuditLogs()" class="btn btn-sm btn-outline">Refresh</button>
+                    <div style="overflow-x: auto; margin-top: 1rem;">
+                        <table style="width: 100%; border-collapse: collapse; color: #ccc;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #333; text-align: left;">
+                                    <th style="padding: 10px;">Time</th>
+                                    <th style="padding: 10px;">Action</th>
+                                    <th style="padding: 10px;">User</th>
+                                    <th style="padding: 10px;">IP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-log-table">
+                                <!-- Logs here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script src="app.js?v=4"></script>
+</body>
+
+</html>

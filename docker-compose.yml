@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: ./auth-service
+    image: joserohit264/iam-auth-service:latest
+    environment:
+      - PORT=3001
+      - JWT_SECRET=supersecretkey
+      - MONGO_URI=mongodb://mongodb:27017/iam_auth
+      - MAIL_HOST=mailhog
+      - MAIL_PORT=1025
+    depends_on:
+      - mongodb
+      - mailhog
+    networks:
+      - iam-network
+
+  user-service:
+    build: ./user-service
+    image: joserohit264/iam-user-service:latest
+    environment:
+      - PORT=3002
+      - JWT_SECRET=supersecretkey
+      - MONGO_URI=mongodb://mongodb:27017/iam_auth
+    depends_on:
+      - mongodb
+    networks:
+      - iam-network
+
+  audit-service:
+    build: ./audit-service
+    image: joserohit264/iam-audit-service:latest
+    environment:
+      - PORT=3003
+      - MONGO_URI=mongodb://mongodb:27017/iam_audit
+    depends_on:
+      - mongodb
+    networks:
+      - iam-network
+
+  email-service:
+    build: ./email-service
+    image: joserohit264/iam-email-service:latest
+    environment:
+      - PORT=3004
+      - MAIL_HOST=mailhog
+      - MAIL_PORT=1025
+    depends_on:
+      - mailhog
+    networks:
+      - iam-network
+
+  api-key-service:
+    build: ./api-key-service
+    image: joserohit264/iam-api-key-service:latest
+    environment:
+      - PORT=3005
+      - MONGO_URI=mongodb://mongodb:27017/iam_apikeys
+    depends_on:
+      - mongodb
+    networks:
+      - iam-network
+
+  nginx:
+    build: ./nginx
+    image: joserohit264/iam-nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs
+      - ./frontend:/usr/share/nginx/html
+    depends_on:
+      - auth-service
+      - user-service
+    networks:
+      - iam-network
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - iam-network
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    networks:
+      - iam-network
+
+volumes:
+  mongodb_data:
+
+
+networks:
+  iam-network:
+    driver: bridge
