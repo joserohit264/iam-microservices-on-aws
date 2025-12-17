@@ -40,8 +40,8 @@ The platform is composed of 7 containerized microservices orchestrated via Docke
 
 1.  **Clone the repository**:
     ```bash
-    git clone https://github.com/joserohit264/iam-microservices-on-aws.git
-    cd iam-microservices-on-aws
+    git clone https://github.com/joserohit264/A-Secure-Microservices-Based-Identity-and-Access-Management-System
+    cd A-Secure-Microservices-Based-Identity-and-Access-Management-System/
     ```
 
 2.  **Generate SSL Certificates**:
@@ -108,4 +108,5 @@ To push these images to Docker Hub for remote deployment:
 ## ☁️ AWS Deployment
 
 See `scripts/deploy.sh` for a user-data script compatible with Amazon Linux 2 EC2 instances. This script installs Docker, generates certs, and pulls images to start the stack.
+
 
